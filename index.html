@@ -3,9 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Laktatschwellen</title>
+<title>Laktatschwellen-Rechner | Lactate Threshold Calculator (LT1, LT2)</title>
 <meta name="theme-color" content="#000000">
-<meta name="description" content="Auswertung von Laktatstufentests (Rad und Lauf): LT1, LT2, Trainingsbereiche, PDF-Bericht.">
+<meta name="description" content="Kostenloser Laktatschwellen-Rechner für Laktat-Stufentests (Rad und Lauf): LT1, LT2, Trainingsbereiche und PDF-Bericht. Free lactate threshold calculator for cycling and running.">
+<meta name="keywords" content="Laktatschwellen Rechner, Laktatschwelle berechnen, Laktatrechner, Laktat Stufentest auswerten, LT1 LT2, Dickhuth, Trainingsbereiche Laktat, lactate threshold calculator, lactate test calculator, LT1 LT2 calculator, lactate threshold cycling, lactate threshold running">
+<link rel="canonical" href="https://svenschreibercoach.github.io/lactatetesting/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://svenschreibercoach.github.io/lactatetesting/">
+<meta property="og:title" content="Laktatschwellen-Rechner | Lactate Threshold Calculator">
+<meta property="og:description" content="LT1, LT2 und Trainingsbereiche aus dem Laktat-Stufentest, für Rad und Lauf, mit PDF-Bericht. Kostenlos, ohne Anmeldung.">
+<meta property="og:image" content="https://svenschreibercoach.github.io/lactatetesting/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="de_DE">
+<meta property="og:locale:alternate" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Laktatschwellen-Rechner","alternateName":["Lactate Threshold Calculator","Laktatrechner","LT1 LT2 Rechner"],"url":"https://svenschreibercoach.github.io/lactatetesting/","description":"Auswertung von Laktat-Stufentests für Rad und Lauf: LT1, LT2, Trainingsbereiche und PDF-Bericht. Lactate threshold calculator for cycling and running.","applicationCategory":"HealthApplication","operatingSystem":"Web","inLanguage":["de","en"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","name":"Sven Schreiber"}}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -99,6 +112,7 @@ td{color:#fff}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin-top:8px;color:var(--muted2)}
 .legend i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
 .foot{font-size:12px;color:var(--muted);line-height:1.5;padding:0 4px}
+.about{max-width:980px;margin:0 auto;padding:4px 16px 14px;color:var(--muted);font-size:12px;line-height:1.55}.about p{margin:0 0 6px}.about b{color:var(--muted2);font-weight:600}
 .sig{max-width:980px;margin:0 auto;padding:18px 16px calc(env(safe-area-inset-bottom) + 28px);border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;line-height:1.55}
 .sig b{font-family:var(--font-heading);color:#fff;font-size:14px;font-weight:700}
 .sig p{margin:4px 0 8px}
@@ -122,7 +136,7 @@ td{color:#fff}
 <header>
   <div class="hrow">
     <div>
-      <h1>Laktatschwellen</h1>
+      <h1>Laktatschwellen-Rechner</h1>
       <div class="sub" id="hsub">LT1 · LT2 · Trainingsbereiche</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" id="modeSeg"><button data-m="rad">Rad</button><button data-m="lauf">Lauf</button></div><div class="seg" id="langSeg" style="min-width:96px"><button data-l="de">DE</button><button data-l="en">EN</button></div></div>
@@ -235,6 +249,10 @@ td{color:#fff}
   </div>
 </section>
 </main>
+<section class="about" aria-label="Über die App">
+  <p lang="de"><b>Laktatschwellen-Rechner:</b> Laktat-Stufentest auswerten für Rad und Lauf. Die App berechnet LT1 und LT2 (Laktatminimum + 0,5 mmol/l, LT2 = LT1 + 1,0 mmol/l beim Rad bzw. + 1,5 mmol/l beim Laufen), leitet daraus Trainingsbereiche mit Leistung, Pace und Herzfrequenz ab und erstellt einen PDF-Bericht. Kostenlos, ohne Anmeldung, die Daten bleiben auf deinem Gerät.</p>
+  <p lang="en"><b>Lactate threshold calculator:</b> analyse a lactate step test for cycling and running. Calculates LT1 and LT2, training zones with power, pace and heart rate, and creates a PDF report. Free, no sign-up, data stays on your device.</p>
+</section>
 <footer class="sig">
   <b>Sven Schreiber</b>
   <p>Fragen oder Interesse an individuellem Coaching? Kontaktiere mich gerne!</p>
@@ -269,7 +287,7 @@ const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify({draft:S,tests}))
 const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:null};
 let LANG=(()=>{try{return localStorage.getItem('rl-laktat-lang')||'de'}catch(e){return'de'}})();
 const EN={
-'Laktatschwellen':'Lactate thresholds','Rad':'Cycling','Lauf':'Running','Eingabe':'Input','Ergebnisse':'Results','Zonen':'Zones','Tests':'Tests',
+'Laktatschwellen':'Lactate thresholds','Laktatschwellen-Rechner':'Lactate threshold calculator','Rad':'Cycling','Lauf':'Running','Eingabe':'Input','Ergebnisse':'Results','Zonen':'Zones','Tests':'Tests',
 'Athlet:in':'Athlete','Name':'Name','Testdatum':'Test date','Körpergewicht':'Body weight','Stufenprotokoll':'Step protocol','Start':'Start','Inkrement':'Increment','Stufendauer':'Stage duration','Zeit letzte Stufe':'Time in last stage',
 'Messwerte':'Measured values','+ Stufe':'+ Stage','Lasten werden aus dem Stufenprotokoll berechnet. Ruhewerte fließen nicht in die Schwellenberechnung ein.':'Loads are calculated from the step protocol. Resting values are not used to calculate the thresholds.',
 'Auswerteparameter':'Analysis settings','Basislaktat':'Baseline lactate','Laktatminimum (niedrigster Messwert)':'Lactate minimum (lowest measured value)','Minimum Laktatäquivalent (Laktat/Last)':'Minimum lactate equivalent (lactate/load)',
@@ -652,7 +670,7 @@ const STAT=[];
   $$('[placeholder],[aria-label]').forEach(el=>['placeholder','aria-label'].forEach(a=>{const v=el.getAttribute(a);if(v&&!el.closest('#rows'))STAT.push({el,a,de:v})}));
 })();
 function applyStatic(){
-  document.documentElement.lang=LANG;document.title=L('Laktatschwellen');
+  document.documentElement.lang=LANG;document.title=LANG==='en'?'Lactate Threshold Calculator (LT1, LT2) | Laktatschwellen-Rechner':'Laktatschwellen-Rechner | Lactate Threshold Calculator (LT1, LT2)';
   STAT.forEach(o=>{const t=o.de.trim(),tr=L(t),v=tr===t?o.de:o.de.replace(t,tr);if(o.n)o.n.nodeValue=v;else o.el.setAttribute(o.a,v)});
 }
 $('mailCopy').onclick=async()=>{try{await navigator.clipboard.writeText('sven.schreiber.bike@gmail.com');toast(L('Adresse kopiert'))}catch(e){toast(L('Kopieren nicht möglich'))}};

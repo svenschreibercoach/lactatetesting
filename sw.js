@@ -1,5 +1,5 @@
 // Bei jedem Update der App die Versionsnummer erhöhen, damit alle Geräte die neuen Dateien laden.
-const VERSION = 'laktat-v2';
+const VERSION = 'laktat-v3';
 const FILES = [
   './', 'index.html', 'impressum.html', 'datenschutz.html', 'legal.css', 'manifest.webmanifest',
   'lib/jspdf.umd.min.js',
