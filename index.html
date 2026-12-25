@@ -42,10 +42,18 @@ section.view{display:none} section.view.on{display:block}
 h2{font-family:var(--font-heading);font-weight:700;font-size:17px;color:#fff;margin:0 0 10px}
 h3{font-family:var(--font-heading);font-weight:700;font-size:15px;margin:14px 0 8px;color:var(--input)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(min-width:720px){.grid.g4{grid-template-columns:repeat(4,1fr)}.kpis{grid-template-columns:repeat(4,1fr)!important}}
+@media(min-width:1000px){.grid.g4{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:720px){.kpis{grid-template-columns:repeat(4,1fr)!important}}
 label.f{display:block;font-size:12.5px;color:var(--label)}
 label.f span.u{float:right;color:var(--muted)}
 input,select{width:100%;font:inherit;font-size:16px;font-weight:700;padding:10px 11px;border:1px solid #3a3a3a;border-radius:8px;background:var(--cell);color:var(--input);margin-top:4px}
+input,select{height:46px;line-height:normal;display:block;-webkit-appearance:none;appearance:none}
+input[type=date]{min-width:0;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+input[type=date]::-webkit-datetime-edit{padding:0}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:32px}
+label.f span.u{margin-left:6px;white-space:nowrap}
+.grid.g4{column-gap:18px}
 select{font-weight:600;font-size:15px}
 input::placeholder{color:#6f6f6f;font-weight:400}
 input:focus,select:focus{outline:2px solid var(--blue);border-color:transparent}
