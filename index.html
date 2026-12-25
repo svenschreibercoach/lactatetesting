@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laktatschwellen</title>
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Auswertung von Laktatstufentests (Rad und Lauf): LT1, LT2, Trainingsbereiche, PDF-Bericht.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Laktat">
+<style>
+@font-face{font-family:"Mona Sans";src:url(fonts/mona-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Mona Sans";src:url(fonts/mona-sans-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Mona Sans";src:url(fonts/mona-sans-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Roboto Condensed";src:url(fonts/roboto-condensed-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Roboto Condensed";src:url(fonts/roboto-condensed-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{
+  --bg:#000000; --panel:#141414; --panel2:#1E1E1E; --cell:#2B2B2B; --plot:#0A0A0A;
+  --blue:#1E6FD9; --result:#0F2E52; --input:#7FB8FF; --label:#B0BEC5; --muted:#9E9E9E; --muted2:#BDBDBD;
+  --grid:#2A2A2A; --axis:#595959; --line:#262626; --text:#FFFFFF; --la:#E040FB;
+  --font-heading:"Roboto Condensed",Arial,sans-serif; --font-body:"Mona Sans",Arial,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;-webkit-text-size-adjust:100%;color-scheme:dark}
+header{background:var(--bg);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 16px;border-bottom:3px solid var(--blue)}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:980px;margin:0 auto;flex-wrap:wrap}
+h1{font-family:var(--font-heading);font-weight:700;font-size:22px;margin:0;line-height:1.1;letter-spacing:.2px}
+.sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:8px 12px;max-width:980px;margin:0 auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border:0;background:transparent;font-family:var(--font-heading);font-size:15px;padding:8px 13px;border-radius:999px;color:var(--label);cursor:pointer}
+.tabs button.on{background:var(--blue);color:#fff}
+main{max-width:980px;margin:0 auto;padding:12px 12px calc(env(safe-area-inset-bottom) + 40px)}
+section.view{display:none} section.view.on{display:block}
+.card{background:var(--panel);border-radius:12px;padding:14px;margin-bottom:12px;border:1px solid var(--line);overflow:hidden}
+.card > h2:first-child{margin:-14px -14px 12px;padding:10px 14px;background:var(--blue);color:#fff}
+h2{font-family:var(--font-heading);font-weight:700;font-size:17px;color:#fff;margin:0 0 10px}
+h3{font-family:var(--font-heading);font-weight:700;font-size:15px;margin:14px 0 8px;color:var(--input)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:720px){.grid.g4{grid-template-columns:repeat(4,1fr)}.kpis{grid-template-columns:repeat(4,1fr)!important}}
+label.f{display:block;font-size:12.5px;color:var(--label)}
+label.f span.u{float:right;color:var(--muted)}
+input,select{width:100%;font:inherit;font-size:16px;font-weight:700;padding:10px 11px;border:1px solid #3a3a3a;border-radius:8px;background:var(--cell);color:var(--input);margin-top:4px}
+select{font-weight:600;font-size:15px}
+input::placeholder{color:#6f6f6f;font-weight:400}
+input:focus,select:focus{outline:2px solid var(--blue);border-color:transparent}
+.full{grid-column:1/-1}
+.hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4}
+.seg{display:flex;background:var(--cell);border-radius:999px;padding:3px;gap:3px;min-width:180px}
+.seg button{flex:1;border:0;background:transparent;padding:8px 14px;border-radius:999px;font:inherit;font-size:14px;color:var(--label);cursor:pointer}
+.seg button.on{background:var(--blue);color:#fff;font-weight:600}
+.tm{display:grid;grid-template-columns:1fr auto 1fr;gap:4px;align-items:center}.tm b{color:var(--muted);margin-top:4px}
+.trow{display:grid;grid-template-columns:72px 1fr 1fr 34px;gap:8px;align-items:center;margin-bottom:8px}
+.trow.h{font-size:12px;color:var(--label);margin-bottom:2px;align-items:end}
+.trow input{margin-top:0;text-align:right}
+.trow .n{font-family:var(--font-heading);font-size:15px;color:#fff;line-height:1.15;white-space:nowrap}
+.trow .n small{display:block;font-family:var(--font-body);font-size:11px;color:var(--muted)}
+.trow .n i{font-style:normal;color:var(--muted);font-size:12px;margin-right:4px}
+.x{border:0;background:transparent;color:var(--muted);font-size:20px;height:40px;cursor:pointer;border-radius:8px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;padding:0 14px}
+details summary{font-family:var(--font-heading);font-weight:700;color:#fff;padding:14px 0;cursor:pointer;font-size:16px}
+details[open]{padding-bottom:14px}
+.btn{display:inline-block;border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:600;cursor:pointer}
+.btn.cta{background:var(--blue);color:#fff}
+.btn.ghost{background:transparent;color:var(--input);border:1px solid var(--input)}
+.btn:disabled{opacity:.6}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi{background:var(--result);color:#fff;border-radius:12px;padding:12px 13px;border:1px solid #1a4475}
+.kpi .l{font-family:var(--font-heading);font-weight:700;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted2)}
+.kpi .v{font-family:var(--font-heading);font-weight:700;font-size:27px;line-height:1.15;margin-top:4px;white-space:nowrap}
+.kpi .v small{font-size:13px;font-weight:400;color:var(--muted);margin-left:3px}
+.kpi .s{font-size:12px;color:var(--muted2);margin-top:2px;line-height:1.4}
+.kpi.alt{background:var(--panel);border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-family:var(--font-heading);font-weight:700;color:#fff;font-size:13px;background:var(--panel2)}
+td{color:#fff}
+.tscroll{overflow-x:auto}
+.warn{background:#2a2108;color:#FFD27F;border:1px solid #4a3a10;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px;line-height:1.45}
+.warn:empty{display:none}
+.chart{width:100%;height:auto;display:block;background:var(--plot);border-radius:8px}
+.chart text{font-family:var(--font-body);font-size:10.5px;fill:var(--muted)}
+.chart .ttl{font-family:var(--font-heading);font-size:11.5px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin-top:8px;color:var(--muted2)}
+.legend i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.foot{font-size:12px;color:var(--muted);line-height:1.5;padding:0 4px}
+.sig{max-width:980px;margin:0 auto;padding:18px 16px calc(env(safe-area-inset-bottom) + 28px);border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;line-height:1.55}
+.sig b{font-family:var(--font-heading);color:#fff;font-size:14px;font-weight:700}
+.sig p{margin:4px 0 8px}
+.sig .lk{display:flex;flex-wrap:wrap;gap:6px 14px}
+.sig a{color:var(--input);text-decoration:none}.sig a:hover{text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:var(--blue);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+.zdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:middle}
+.zname{color:var(--muted);font-size:12px;margin-left:17px}
+#zt td{white-space:nowrap}
+.saved{list-style:none;margin:0;padding:0}
+.saved li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--grid)}
+.saved .t{font-size:13px;color:var(--muted2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.saved .t b{display:block;color:#fff;font-family:var(--font-heading);font-size:15px}
+.saved .btn{padding:8px 14px;font-size:13px}
+@media(max-width:420px){#zt td,#zt th{padding:7px 4px;font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div>
+      <h1>Laktatschwellen</h1>
+      <div class="sub" id="hsub">LT1 · LT2 · Trainingsbereiche</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" id="modeSeg"><button data-m="rad">Rad</button><button data-m="lauf">Lauf</button></div><div class="seg" id="langSeg" style="min-width:96px"><button data-l="de">DE</button><button data-l="en">EN</button></div></div>
+  </div>
+</header>
+<nav><div class="tabs" id="tabs">
+  <button data-v="eingabe" class="on">Eingabe</button>
+  <button data-v="ergebnis">Ergebnisse</button>
+  <button data-v="zonen">Zonen</button>
+  <button data-v="tests">Tests</button>
+</div></nav>
+
+<main>
+<!-- ================= EINGABE ================= -->
+<section class="view on" id="v-eingabe">
+  <div class="card">
+    <h2>Athlet:in</h2>
+    <div class="grid">
+      <label class="f full">Name<input id="name" type="text" autocomplete="off"></label>
+      <label class="f">Testdatum<input id="date" type="date"></label>
+      <label class="f">Körpergewicht <span class="u">kg</span><input id="kg" inputmode="decimal"></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Stufenprotokoll</h2>
+    <div class="grid g4">
+      <label class="f">Start <span class="u" id="uSt">W</span><input id="pSt" inputmode="decimal"></label>
+      <label class="f">Inkrement <span class="u" id="uIn">W</span><input id="pIn" inputmode="decimal"></label>
+      <label class="f">Stufendauer <span class="u">min</span><input id="pDu" inputmode="decimal"></label>
+      <label class="f">Zeit letzte Stufe <span class="u">min : s</span><span class="tm"><input id="pLm" inputmode="numeric" aria-label="Minuten letzte Stufe"><b>:</b><input id="pLs" inputmode="numeric" aria-label="Sekunden letzte Stufe"></span></label>
+    </div>
+    <div class="hint" id="protoHint"></div>
+  </div>
+
+  <div class="card">
+    <h2>Messwerte</h2>
+    <div id="rows"></div>
+    <div class="btns"><button class="btn ghost" id="add">+ Stufe</button></div>
+    <div class="hint">Lasten werden aus dem Stufenprotokoll berechnet. Ruhewerte fließen nicht in die Schwellenberechnung ein.</div>
+  </div>
+
+  <details>
+    <summary>Auswerteparameter</summary>
+    <div class="grid">
+      <label class="f full">Basislaktat<select id="base"><option value="min">Laktatminimum (niedrigster Messwert)</option><option value="lae">Minimum Laktatäquivalent (Laktat/Last)</option></select></label>
+      <label class="f full">Kurvenverlauf<select id="fit"><option value="lin">Lineare Interpolation zwischen den Stufen</option><option value="poly">Polynom 3. Grades (Ausgleichskurve)</option></select></label>
+      <label class="f full">Letzte Stufe in der Kurve<select id="lastM"><option value="part">anteilig nach Zeit (wie Pmax)</option><option value="full">volle Stufenlast</option></select></label>
+      <label class="f">LT1: Basis plus <span class="u">mmol/l</span><input id="o1" inputmode="decimal"></label>
+      <label class="f" id="o2l"><span id="o2t">LT2 Rad: LT1 plus</span> <span class="u">mmol/l</span><input id="o2" inputmode="decimal"></label>
+    </div>
+    <h3>Grenzen der Trainingsbereiche</h3>
+    <div class="grid g4">
+      <label class="f">Z1 bis <span class="u">% LT1</span><input id="z1" inputmode="decimal"></label>
+      <label class="f">Z3 bis <span class="u">% LT2</span><input id="z3" inputmode="decimal"></label>
+      <label class="f">Z4 bis <span class="u">% LT2</span><input id="z4" inputmode="decimal"></label>
+    </div>
+    <div class="hint">Standard: LT1 = Basis + 0,5 mmol/l; LT2 = LT1 + 1,0 mmol/l (Rad) bzw. LT1 + 1,5 mmol/l (Lauf). Z1 bis 80 % LT1, Z2 bis LT1, Z3 bis 95 % LT2, Z4 bis 105 % LT2.</div>
+    <div class="btns"><button class="btn ghost" id="rst">Parameter zurücksetzen</button></div>
+  </details>
+
+  <div class="btns">
+    <button class="btn cta" id="goRes">Ergebnisse anzeigen</button>
+    <button class="btn ghost" id="smp">Beispielwerte</button>
+    <button class="btn ghost" id="clr">Leeren</button>
+  </div>
+  <div class="hint" id="smpNote"></div>
+</section>
+
+<!-- ================= ERGEBNISSE ================= -->
+<section class="view" id="v-ergebnis">
+  <div class="warn" id="msg"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="card">
+    <h2>Laktatleistungskurve</h2>
+    <div id="chWrap"></div>
+  </div>
+  <div class="card">
+    <h2>Werte zwischen den Stufen</h2>
+    <div class="grid">
+      <label class="f">Laktat <span class="u">mmol/l</span><input id="qLa" inputmode="decimal" placeholder="z. B. 2,0"></label>
+      <label class="f"><span id="qXl">Leistung</span> <span class="u" id="qXu">W</span><input id="qX" inputmode="decimal"></label>
+    </div>
+    <div class="kpis" style="margin:10px 0 0" id="qOut"></div>
+    <div class="hint" id="qHint">Laktat eingeben, um die zugehörige Leistung zu erhalten, oder umgekehrt. Interpoliert zwischen den gemessenen Stufen.</div>
+  </div>
+  <div class="card">
+    <h2>Messwerte</h2>
+    <div class="tscroll"><table id="mt"></table></div>
+  </div>
+  <div class="btns"><button class="btn cta xPdf" hidden>PDF herunterladen</button><button class="btn ghost xCsv" hidden>CSV-Export</button><button class="btn ghost" id="copy">Zusammenfassung kopieren</button></div>
+  <p class="foot" id="method" hidden></p>
+</section>
+
+<!-- ================= ZONEN ================= -->
+<section class="view" id="v-zonen">
+  <div class="kpis" id="thrKpis"></div>
+  <div class="card"><h2>Trainingsbereiche</h2><div class="tscroll"><table id="zt"></table></div>
+    <div class="hint" id="zNote"></div></div>
+  <div class="btns"><button class="btn cta xPdf" hidden>PDF herunterladen</button><button class="btn ghost xCsv" hidden>CSV-Export</button></div>
+</section>
+
+<!-- ================= TESTS ================= -->
+<section class="view" id="v-tests">
+  <div class="card">
+    <h2>Gespeicherte Tests</h2>
+    <div class="btns" style="margin:0 0 10px"><button class="btn cta" id="save">Aktuellen Test speichern</button><button class="btn ghost" id="new">Neuer Test</button></div>
+    <ul class="saved" id="list"></ul>
+    <div class="hint">Gespeicherte Tests liegen nur in diesem Browser auf diesem Gerät.</div>
+  </div>
+</section>
+</main>
+<footer class="sig">
+  <b>Sven Schreiber</b>
+  <p>Fragen oder Interesse an individuellem Coaching? Kontaktiere mich gerne!</p>
+  <div class="btns" style="margin:2px 0 12px"><a class="btn cta" id="mailBtn" href="mailto:sven.schreiber.bike@gmail.com?subject=Coaching-Anfrage" style="text-decoration:none;display:inline-flex;align-items:center;line-height:1.2">E-Mail schreiben</a><button class="btn ghost" id="mailCopy">Adresse kopieren</button></div>
+  <div class="lk"><a href="mailto:sven.schreiber.bike@gmail.com">sven.schreiber.bike@gmail.com</a><a href="https://www.instagram.com/sven_schreiber/" target="_blank" rel="noopener">Instagram</a><a href="https://www.linkedin.com/in/schreiber-sven" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.trainingpeaks.com/coach/svenschreiber" target="_blank" rel="noopener">TrainingPeaks</a></div>
+  <p style="margin:14px 0 0;font-size:12px">Dir hilft die App? <a href="https://www.paypal.me/svenschreibercoach" target="_blank" rel="noopener">Über einen Kaffee freue ich mich.</a> ☕</p>
+  <p style="margin:10px 0 0;font-size:12px"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script src="lib/jspdf.umd.min.js"></script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const KEY='rl-laktat-v2';
+const DEF={v:3,o1:0.5,o2rad:1.0,o2lauf:1.5,base:'min',fit:'lin',lastM:'part',z1:80,z3:95,z4:105};
+const SMP={
+ rad:{rest:{la:'1,1',hf:'58'},p:{st:'100',in:'30',du:'3',lm:'2',ls:'00'},r:[[1.3,112],[1.1,121],[0.9,130],[1.0,139],[1.3,149],[2.0,159],[3.3,168],[5.4,177]]},
+ lauf:{rest:{la:'1,2',hf:'60'},p:{st:'8',in:'1,5',du:'3',lm:'3',ls:'00'},r:[[1.4,128],[1.2,138],[1.1,148],[1.3,158],[1.9,168],[3.1,178],[5.3,187]]}};
+const mkRows=a=>a.map(r=>({la:String(r[0]).replace('.',(()=>{try{return localStorage.getItem('rl-laktat-lang')==='en'?'.':','}catch(e){return','}})()),hf:String(r[1])}));
+const emptyRows=()=>[...Array(6)].map(()=>({la:'',hf:''}));
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
+const store=load();
+const mig=st=>{if(!st)return st;st={...st};if(st.v!==3){st.o1=0.5;st.o2rad=1.0;st.o2lauf=1.5;st.fit='lin';st.v=3}return st};
+let S=store.draft||{mode:'rad',name:'',date:new Date().toISOString().slice(0,10),kg:'',rows:{rad:mkRows(SMP.rad.r),lauf:mkRows(SMP.lauf.r)},proto:{rad:{...SMP.rad.p},lauf:{...SMP.lauf.p}},sample:{rad:true,lauf:true},set:{...DEF}};
+S.set={...DEF,...mig(S.set)};S.rest=S.rest||{rad:{...SMP.rad.rest},lauf:{...SMP.lauf.rest}};
+let tests=store.tests||[];
+let TAB='eingabe';
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify({draft:S,tests}))}catch(e){}};
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:null};
+let LANG=(()=>{try{return localStorage.getItem('rl-laktat-lang')||'de'}catch(e){return'de'}})();
+const EN={
+'Laktatschwellen':'Lactate thresholds','Rad':'Cycling','Lauf':'Running','Eingabe':'Input','Ergebnisse':'Results','Zonen':'Zones','Tests':'Tests',
+'Athlet:in':'Athlete','Name':'Name','Testdatum':'Test date','Körpergewicht':'Body weight','Stufenprotokoll':'Step protocol','Start':'Start','Inkrement':'Increment','Stufendauer':'Stage duration','Zeit letzte Stufe':'Time in last stage',
+'Messwerte':'Measured values','+ Stufe':'+ Stage','Lasten werden aus dem Stufenprotokoll berechnet. Ruhewerte fließen nicht in die Schwellenberechnung ein.':'Loads are calculated from the step protocol. Resting values are not used to calculate the thresholds.',
+'Auswerteparameter':'Analysis settings','Basislaktat':'Baseline lactate','Laktatminimum (niedrigster Messwert)':'Lactate minimum (lowest measured value)','Minimum Laktatäquivalent (Laktat/Last)':'Minimum lactate equivalent (lactate/load)',
+'Kurvenverlauf':'Curve','Lineare Interpolation zwischen den Stufen':'Linear interpolation between stages','Polynom 3. Grades (Ausgleichskurve)':'3rd-order polynomial (fitted curve)','Letzte Stufe in der Kurve':'Last stage in the curve','anteilig nach Zeit (wie Pmax)':'pro rata by time (as Pmax)','volle Stufenlast':'full stage load',
+'LT1: Basis plus':'LT1: baseline plus','Grenzen der Trainingsbereiche':'Training zone limits','Z1 bis':'Z1 up to','Z3 bis':'Z3 up to','Z4 bis':'Z4 up to',
+'Standard: LT1 = Basis + 0,5 mmol/l; LT2 = LT1 + 1,0 mmol/l (Rad) bzw. LT1 + 1,5 mmol/l (Lauf). Z1 bis 80 % LT1, Z2 bis LT1, Z3 bis 95 % LT2, Z4 bis 105 % LT2.':'Default: LT1 = baseline + 0.5 mmol/l; LT2 = LT1 + 1.0 mmol/l (cycling) or LT1 + 1.5 mmol/l (running). Z1 up to 80 % LT1, Z2 up to LT1, Z3 up to 95 % LT2, Z4 up to 105 % LT2.',
+'Parameter zurücksetzen':'Reset settings','Ergebnisse anzeigen':'Show results','Beispielwerte':'Sample values','Leeren':'Clear',
+'Laktatleistungskurve':'Lactate performance curve','Werte zwischen den Stufen':'Values between stages','Laktat':'Lactate','Leistung':'Power','Geschwindigkeit':'Speed',
+'Laktat eingeben, um die zugehörige Leistung zu erhalten, oder umgekehrt. Interpoliert zwischen den gemessenen Stufen.':'Enter a lactate value to get the corresponding power, or vice versa. Interpolated between the measured stages.',
+'PDF herunterladen':'Download PDF','CSV-Export':'CSV export','Zusammenfassung kopieren':'Copy summary','Trainingsbereiche':'Training zones','Gespeicherte Tests':'Saved tests','Aktuellen Test speichern':'Save current test','Neuer Test':'New test',
+'Gespeicherte Tests liegen nur in diesem Browser auf diesem Gerät.':'Saved tests are stored only in this browser on this device.',
+'z. B. 2,0':'e.g. 2.0','Minuten letzte Stufe':'Minutes in last stage','Sekunden letzte Stufe':'Seconds in last stage',
+'Stufenprotokoll vollständig eingeben (Start, Inkrement, Stufendauer).':'Enter the complete step protocol (start, increment, stage duration).',
+'Mindestens 3 Stufen mit Laktat eingeben.':'Enter at least 3 stages with lactate.',
+' wird innerhalb der gemessenen Stufen nicht erreicht. Weitere Stufen ergänzen oder Kurvenverlauf prüfen.':' is not reached within the measured stages. Add stages or check the curve.',
+'Für die Ausgleichskurve sind mindestens 4 Stufen nötig, es wird linear interpoliert.':'The fitted curve needs at least 4 stages; linear interpolation is used.',
+'Regeneration':'Recovery','Grundlage':'Endurance','Tempo':'Tempo','Schwelle':'Threshold','Intensiv':'High intensity',
+'aktive Erholung':'active recovery','lange Grundlageneinheiten':'long endurance sessions','zwischen LT1 und LT2':'between LT1 and LT2','um die LT2':'around LT2','oberhalb der LT2':'above LT2',
+' bis ':' to ','nicht erreicht':'not reached','bei ':'at ','Ruhe':'Rest','letzte Stufe':'last stage','Stufen':'stages','Stufe':'Stage',
+'Die eingetragenen Werte sind Beispielwerte.':'The values entered are sample values.',
+'Die Bereiche erscheinen, sobald LT1 und LT2 bestimmt sind.':'The zones appear once LT1 and LT2 have been determined.',
+'Zone':'Zone','Kurve erscheint ab 3 Stufen mit Laktat':'Curve appears from 3 stages with lactate','Laktat (Ausgleichskurve)':'Lactate','Zonen Z1 bis Z5':'Zones Z1 to Z5',
+'Bei ':'At ','liegt am oder unter dem Laktatminimum':'at or below the lactate minimum','außerhalb der gemessenen Stufen':'outside the measured stages',
+'Ruhelaktat':'Resting lactate','Ruhe-HF':'Resting HR','entfernen':'remove','Parameter zurückgesetzt':'Settings reset','Messwerte geleert':'Values cleared','Beispielwerte geladen':'Sample values loaded',
+'Laktatdiagnostik':'Lactate test','Protokoll':'Protocol','alle':'every','Zusammenfassung kopiert':'Summary copied','Kopieren nicht möglich':'Copy not possible',
+'Ohne Namen':'No name','Öffnen':'Open','Test löschen':'Delete test','Noch keine Tests gespeichert.':'No tests saved yet.','unvollständig':'incomplete','Test aktualisiert':'Test updated','Test gespeichert':'Test saved','Test geladen':'Test loaded','Test gelöscht':'Test deleted','Löschen?':'Delete?',
+'Athlet':'Athlete','Datei gespeichert':'File saved','Download abgebrochen':'Download cancelled','Bitte kurz warten und erneut versuchen':'Please wait a moment and try again','Export nicht möglich':'Export not possible','Download in dieser Ansicht nicht verfügbar':'Download not available in this view',
+'Seite':'Page','Bitte zuerst Messwerte eingeben':'Please enter measured values first','PDF-Modul lädt noch – bitte gleich nochmal':'PDF module still loading, please try again','PDF wird erstellt…':'Creating PDF…','PDF-Export nicht möglich':'PDF export not possible',
+'Datum':'Date','Gewicht (kg)':'Weight (kg)','Kennwert':'Parameter','Wert':'Value','Einheit':'Unit','Basis bei':'Baseline at','Basis':'Baseline','Ruhewerte':'Resting values','LT1 in % LT2':'LT1 in % of LT2','in % ':'in % of ',
+'Grenzen: ':'Limits: ','darüber':'above','(änderbar unter Eingabe → Auswerteparameter).':'(change under Input → Analysis settings).','Körpergewicht eingeben, um W/kg zu sehen.':'Enter body weight to see W/kg.',
+'Pace als Bereich von langsam nach schnell.':'Pace shown from slow to fast.',
+'Fragen oder Interesse an individuellem Coaching? Kontaktiere mich gerne!':'Questions or interested in individual coaching? Feel free to get in touch!',
+'Coaching-Profil auf TrainingPeaks':'Coaching profile on TrainingPeaks','E-Mail schreiben':'Send email','Impressum':'Legal notice','Datenschutz':'Privacy','Dir hilft die App?':'Find the app useful?','Über einen Kaffee freue ich mich.':'A coffee is always appreciated.','Adresse kopieren':'Copy address','Adresse kopiert':'Address copied'
+};
+const L=s=>LANG==='en'&&EN[s]!=null?EN[s]:s;
+const HFl=()=>LANG==='en'?'HR':'HF', HFu=()=>LANG==='en'?'bpm':'min⁻¹', HFp=()=>LANG==='en'?'bpm':'/min';
+const hfT=h=>HFl()+' '+Math.round(h)+' '+HFu();
+const f=(v,d)=>LANG==='en'?v.toFixed(d):v.toFixed(d).replace('.',',');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isRun=()=>S.mode==='lauf';
+const o2=()=>isRun()?S.set.o2lauf:S.set.o2rad;
+const unit=()=>isRun()?'km/h':'W';
+const dg=()=>isRun()?1:0;
+const pmaxN=()=>isRun()?'vmax':'Pmax';
+const pace=v=>{let s=Math.round(3600/v),m=Math.floor(s/60);return m+':'+String(s%60).padStart(2,'0')};
+const mmss=t=>Math.floor(t/60)+':'+String(Math.round(t%60)).padStart(2,'0');
+const dateDE=d=>d?d.split('-').reverse().join(LANG==='en'?'/':'.'):'';
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),1800)};
+
+// ---------- Rechenkern ----------
+function polyfit(xs,ys,deg){
+  const n=xs.length,mx=xs.reduce((a,b)=>a+b,0)/n,sx=Math.max(...xs)-Math.min(...xs)||1;
+  const u=xs.map(x=>(x-mx)/sx),m=deg+1,A=[...Array(m)].map(()=>Array(m+1).fill(0));
+  for(let i=0;i<n;i++)for(let r=0;r<m;r++){for(let c=0;c<m;c++)A[r][c]+=u[i]**(r+c);A[r][m]+=ys[i]*u[i]**r}
+  for(let c=0;c<m;c++){let p=c;for(let r=c+1;r<m;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];
+    for(let r=0;r<m;r++)if(r!==c){const k=A[r][c]/A[c][c];for(let j=c;j<=m;j++)A[r][j]-=k*A[c][j]}}
+  const b=A.map((r,i)=>r[m]/r[i]);
+  return x=>{const t=(x-mx)/sx;let y=0;for(let i=m-1;i>=0;i--)y=y*t+b[i];return y};
+}
+function linfn(xs,ys){return x=>{if(x<=xs[0])return ys[0];for(let i=1;i<xs.length;i++)if(x<=xs[i]){const t=(x-xs[i-1])/(xs[i]-xs[i-1]);return ys[i-1]+t*(ys[i]-ys[i-1])}return ys[ys.length-1]}}
+function loads(){
+  const P=S.proto[S.mode],st=num(P.st),inc=num(P.in),du=num(P.du),n=S.rows[S.mode].length;
+  if(st===null||inc===null||!du||du<=0||!n)return null;
+  const tl=Math.min(du*60,(num(P.lm)||0)*60+(num(P.ls)||0)),frac=tl>0?tl/(du*60):1;
+  const nom=[...Array(n)].map((_,i)=>st+i*inc);
+  const pmax=n>1?st+(n-2)*inc+inc*frac:st*frac;
+  const x=nom.slice();if(S.set.lastM==='part'&&n>1)x[n-1]=pmax;
+  return{nom,x,pmax,tl,frac};
+}
+function analyse(){
+  const Ld=loads();
+  if(!Ld)return{pts:[],err:L('Stufenprotokoll vollständig eingeben (Start, Inkrement, Stufendauer).')};
+  const pts=S.rows[S.mode].map((r,i)=>({x:Ld.x[i],la:num(r.la),hf:num(r.hf)})).filter(p=>p.la!==null&&p.x>0).sort((a,b)=>a.x-b.x);
+  if(pts.length<3)return{pts,L:Ld,err:L('Mindestens 3 Stufen mit Laktat eingeben.')};
+  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.la),x0=xs[0],xN=xs[xs.length-1];
+  const usePoly=S.set.fit==='poly'&&pts.length>=4;
+  const fn=usePoly?polyfit(xs,ys,3):linfn(xs,ys);
+  const N=1200,step=(xN-x0)/N;
+  let bx,base;
+  if(S.set.base==='lae'){let best=Infinity;for(let i=0;i<=N;i++){const x=x0+i*step,q=fn(x)/x;if(q<best){best=q;bx=x}}base=fn(bx)}
+  else{let k=0;ys.forEach((y,i)=>{if(y<ys[k])k=i});bx=xs[k];base=ys[k]}
+  const cross=t=>{let px=bx,py=fn(bx);if(py>=t)return null;for(let x=bx+step;x<=xN+1e-9;x+=step){const y=fn(x);if(y>=t){return px+(t-py)/(y-py)*(x-px)}px=x;py=y}return null};
+  const hfp=pts.filter(p=>p.hf!==null),hfAt=x=>hfp.length>=2?linfn(hfp.map(p=>p.x),hfp.map(p=>p.hf))(x):null;
+  const t1=base+S.set.o1,t2=base+S.set.o1+o2(),l1=cross(t1),l2=cross(t2);
+  let err='';
+  if(l1===null||l2===null)err=(l1===null?'LT1':'LT2')+L(' wird innerhalb der gemessenen Stufen nicht erreicht. Weitere Stufen ergänzen oder Kurvenverlauf prüfen.');
+  if(!err&&S.set.fit==='poly'&&!usePoly)err=L('Für die Ausgleichskurve sind mindestens 4 Stufen nötig, es wird linear interpoliert.');
+  return{cross,hfAt,pts,L:Ld,fn,bx,base,t1,t2,l1,l2,h1:l1!==null?hfAt(l1):null,h2:l2!==null?hfAt(l2):null,hb:hfAt(bx),err,usePoly};
+}
+let R=null;
+const ZN=[['Z1','Regeneration','aktive Erholung','#9E9E9E'],['Z2','Grundlage','lange Grundlageneinheiten','#2979FF'],['Z3','Tempo','zwischen LT1 und LT2','#43A047'],['Z4','Schwelle','um die LT2','#FF6D00'],['Z5','Intensiv','oberhalb der LT2','#E53935']];
+function zones(){
+  if(!R||R.l1==null||R.l2==null)return null;
+  const z=S.set,b=[0,R.l1*z.z1/100,R.l1,R.l2*z.z3/100,R.l2*z.z4/100];
+  for(let i=1;i<b.length;i++)b[i]=Math.max(b[i],b[i-1]);
+  return ZN.map((n,i)=>({id:n[0],name:L(n[1]),desc:L(n[2]),col:n[3],lo:i?b[i]:null,hi:i<4?b[i+1]:null}));
+}
+const rng=(lo,hi,fm)=>lo==null?'< '+fm(hi):hi==null?'> '+fm(lo):fm(lo)+L(' bis ')+fm(hi);
+function zoneRows(){
+  const Z=zones();if(!Z)return null;const d=dg(),kg=num(S.kg),hf=x=>{const h=R.hfAt(x);return h==null?null:Math.round(h)};
+  return Z.map(z=>{const hl=z.lo==null?null:hf(z.lo),hh=z.hi==null?null:hf(z.hi);
+    return{...z,load:rng(z.lo,z.hi,x=>f(x,d)),sec:isRun()?(z.lo==null?'> '+pace(z.hi):z.hi==null?'< '+pace(z.lo):pace(z.lo)+L(' bis ')+pace(z.hi)):kg?rng(z.lo,z.hi,x=>f(x/kg,1)):'',hf:(z.lo==null?hh:hl)==null?'':rng(hl,hh,x=>String(x))}});
+}
+const restVals=()=>{const r=S.rest[S.mode];return{la:num(r.la),hf:num(r.hf)}};
+const restTxt=(unitLa='mmol/l',unitHf=HFp())=>{const r=restVals();return[r.la!==null?f(r.la,2)+' '+unitLa:'',r.hf!==null?HFl()+' '+Math.round(r.hf)+' '+unitHf:''].filter(Boolean).join(' · ')};
+const sec=x=>{const kg=num(S.kg);return isRun()?pace(x)+' min/km':kg?f(x/kg,2)+' W/kg':''};
+const pctP=x=>Math.round(x/R.L.pmax*100)+(LANG==='en'?' % of ':' % ')+pmaxN();
+
+// ---------- Darstellung ----------
+function kpi(l,v,u,s,alt){return`<div class="kpi${alt?' alt':''}"><div class="l">${l}</div><div class="v">${v}<small>${u}</small></div>${s?`<div class="s">${s}</div>`:''}</div>`}
+function render(){
+  R=analyse();
+  const u=unit(),d=dg(),ok=R.base!==undefined;
+  $('msg').textContent=R.err?'⚠︎ '+R.err:'';
+  const sub=[S.name,dateDE(S.date),L(isRun()?'Lauf':'Rad')].filter(Boolean).join(' · ');
+  $('hsub').textContent=sub;
+  if(!ok){$('kpis').innerHTML='';$('thrKpis').innerHTML=''}
+  else{
+    const hfS=h=>h!=null?hfT(h):'';
+    const j=a=>a.filter(Boolean).join(' · ');
+    const lt=(x,t,h,extra)=>x==null?['–',L('nicht erreicht')+' ('+f(t,2)+' mmol/l)']:[f(x,d),j([sec(x),hfS(h),f(t,2)+' mmol/l',...extra])];
+    const a1=lt(R.l1,R.t1,R.h1,R.l1!=null?[R.l2!=null?Math.round(R.l1/R.l2*100)+(LANG==='en'?' % of LT2':' % LT2'):'',pctP(R.l1)]:[]);
+    const a2=lt(R.l2,R.t2,R.h2,R.l2!=null?[pctP(R.l2)]:[]);
+    const rt=restTxt('mmol/l',HFu());
+    $('kpis').innerHTML=
+      kpi('LT1 · '+L('Basis')+' + '+f(S.set.o1,1),a1[0],u,a1[1])+
+      kpi('LT2 · LT1 + '+f(o2(),1),a2[0],u,a2[1])+
+      kpi(L('Basislaktat'),f(R.base,2),'mmol/l',j([L('bei ')+f(R.bx,d)+' '+u,hfS(R.hb),rt?L('Ruhe')+' '+rt:'']),true)+
+      kpi(pmaxN(),f(R.L.pmax,d),u,j([sec(R.L.pmax),L('letzte Stufe')+' '+mmss(R.L.tl)+' min']),true);
+    $('thrKpis').innerHTML=kpi('LT1',a1[0],u,j([R.l1!=null?sec(R.l1):'',R.h1!=null?hfS(R.h1):'']))+kpi('LT2',a2[0],u,j([R.l2!=null?sec(R.l2):'',R.h2!=null?hfS(R.h2):'']));
+  }
+  $('smpNote').textContent=S.sample[S.mode]?L('Die eingetragenen Werte sind Beispielwerte.'):'';
+  $('method').textContent='Methode: Basislaktat '+(S.set.base==='min'?'= niedrigster gemessener Laktatwert der Belastungsstufen':'= Laktat am Minimum des Laktatäquivalents (Laktat/'+(isRun()?'Geschwindigkeit':'Leistung')+')')+'. LT1 und LT2 sind die Schnittpunkte der '+(R.usePoly?'Ausgleichskurve (Polynom 3. Grades)':'linear interpolierten Kurve')+' mit Basis + '+f(S.set.o1,1)+' bzw. + '+f(o2(),1)+' mmol/l, gesucht ab der Basis. HF linear zwischen den Stufen interpoliert. '+pmaxN()+' = letzte vollständige Stufe + Inkrement × (Zeit letzte Stufe / Stufendauer); die letzte Stufe geht '+(S.set.lastM==='part'?'mit dieser anteiligen Last':'mit ihrer vollen Stufenlast')+' in die Kurve ein. Ruhewerte gehen nicht in die Berechnung ein.';
+  const Ld=loads();
+  $('protoHint').textContent=Ld?pmaxN()+' '+f(Ld.pmax,d)+' '+u+' · '+S.rows[S.mode].length+' '+L('Stufen'):'';
+  refreshLoads();zonesUI();queryUI();drawChart();measUI();persist();
+}
+function measRows(){
+  const Ld=loads(),rs=S.rows[S.mode],u=unit(),d=dg(),r0=S.rest[S.mode];
+  const fl=v=>num(v)!=null?f(num(v),1):'–',fh=v=>num(v)!=null?String(Math.round(num(v))):'–';
+  return[[L('Ruhe'),fl(r0.la),fh(r0.hf)],...rs.map((r,i)=>[Ld?f(Ld.nom[i],d)+' '+u+(i===rs.length-1&&rs.length>1&&Ld.frac<1?' ('+mmss(Ld.tl)+' min)':''):'–',fl(r.la),fh(r.hf)])];
+}
+function measUI(){
+  $('mt').innerHTML='<tr><th>'+L('Stufe')+'</th><th>'+L('Laktat')+' (mmol/l)</th><th>'+HFl()+' ('+HFu()+')</th></tr>'+measRows().map(r=>'<tr>'+r.map((c,i)=>'<td>'+(i?esc(c):'<b>'+esc(c)+'</b>')+'</td>').join('')+'</tr>').join('');
+}
+function zonesUI(){
+  const Z=zoneRows(),u=unit(),run=isRun(),kg=num(S.kg);
+  if(!Z){$('zt').innerHTML='<tr><td style="white-space:normal;color:var(--muted)">'+L('Die Bereiche erscheinen, sobald LT1 und LT2 bestimmt sind.')+'</td></tr>';$('zNote').textContent='';return}
+  const sc=run||kg;
+  $('zt').innerHTML=`<tr><th>Zone</th><th>${u}</th>${sc?`<th>${run?'min/km':'W/kg'}</th>`:''}<th>${HFl()}</th></tr>`+
+   Z.map(z=>`<tr><td><span class="zdot" style="background:${z.col}"></span><b>${z.id}</b> <span class="zname" style="margin-left:4px">${esc(z.name)}</span><div class="zname">${esc(z.desc)}</div></td><td>${z.load}</td>${sc?`<td>${z.sec}</td>`:''}<td>${z.hf||'–'}</td></tr>`).join('');
+  $('zNote').textContent=LANG==='en'?'Limits: Z1 up to '+f(S.set.z1,0)+' % LT1, Z2 up to LT1, Z3 up to '+f(S.set.z3,0)+' % LT2, Z4 up to '+f(S.set.z4,0)+' % LT2, Z5 above (change under Input → Analysis settings).'+(kg||run?'':' Enter body weight to see W/kg.')
+    :'Grenzen: Z1 bis '+f(S.set.z1,0)+' % LT1, Z2 bis LT1, Z3 bis '+f(S.set.z3,0)+' % LT2, Z4 bis '+f(S.set.z4,0)+' % LT2, Z5 darüber (änderbar unter Eingabe → Auswerteparameter).'+(kg||run?'':' Körpergewicht eingeben, um W/kg zu sehen.');
+}
+
+// ---------- Kurve (SVG, Farben wie Metabolisches Profil) ----------
+const CC={grid:'#2A2A2A',axis:'#595959',muted:'#9E9E9E',la:'#E040FB',lt1:'#FFFFFF',lt2:'#7FB8FF',base:'#B0BEC5',dot:'#0A0A0A',plot:'#0A0A0A'};
+function chartMarkup(W,H,fs){
+  fs=fs||10.5;
+  if(!R||R.pts.length<2)return`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="${CC.muted}" font-size="${fs+1}">${L('Kurve erscheint ab 3 Stufen mit Laktat')}</text>`;
+  const p=R.pts,ml=fs*3.6,mr=12,mt=fs*2.2,mb=fs*3.3,xa=p[0].x,xb=p[p.length-1].x,pad=(xb-xa)*0.04||1;
+  const X0=xa-pad,X1=xb+pad,Y1=Math.ceil(Math.max(...p.map(q=>q.la),R.t2||0)*1.08);
+  const sx=x=>ml+(x-X0)/(X1-X0)*(W-ml-mr),sy=y=>mt+(1-y/Y1)*(H-mt-mb);
+  let g='';
+  for(let y=0;y<=Y1;y+=Y1>8?2:1)g+=`<line x1="${ml}" x2="${W-mr}" y1="${sy(y)}" y2="${sy(y)}" stroke="${CC.grid}"/><text x="${ml-6}" y="${sy(y)+fs/3}" text-anchor="end" fill="${CC.muted}" font-size="${fs}">${y}</text>`;
+  const nt=W<420?5:7,st=(xb-xa)/nt;
+  for(let i=0;i<=nt;i++){const x=xa+i*st;g+=`<text x="${sx(x)}" y="${H-mb+fs*1.4}" text-anchor="middle" fill="${CC.muted}" font-size="${fs}">${isRun()?f(x,1):Math.round(x)}</text>`}
+  g+=`<line x1="${ml}" x2="${W-mr}" y1="${H-mb}" y2="${H-mb}" stroke="${CC.axis}"/>`;
+  g+=`<text x="${(ml+W-mr)/2}" y="${H-3}" text-anchor="middle" fill="${CC.muted}" font-size="${fs}">${isRun()?L('Geschwindigkeit')+' (km/h)':L('Leistung')+' (W)'}</text><text transform="translate(${fs} ${(mt+H-mb)/2}) rotate(-90)" text-anchor="middle" fill="${CC.muted}" font-size="${fs}">${L('Laktat')} (mmol/l)</text>`;
+  const Z=zones();if(Z)Z.forEach(z=>{const a=sx(Math.max(X0,z.lo??X0)),b=sx(Math.min(X1,z.hi??X1));if(b>a)g+=`<rect x="${a}" y="${H-mb+1}" width="${b-a}" height="${fs*0.45}" fill="${z.col}"/>`});
+  if(R.fn){
+    [[R.t1,CC.lt1],[R.t2,CC.lt2]].forEach(([t,c])=>{g+=`<line x1="${ml}" x2="${W-mr}" y1="${sy(t)}" y2="${sy(t)}" stroke="${c}" stroke-dasharray="4 3" opacity=".55"/>`});
+    let d='';for(let i=0;i<=160;i++){const x=xa+(xb-xa)*i/160,y=Math.max(0,Math.min(Y1,R.fn(x)));d+=(i?'L':'M')+sx(x).toFixed(1)+' '+sy(y).toFixed(1)}
+    g+=`<path d="${d}" fill="none" stroke="${CC.la}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    g+=`<circle cx="${sx(R.bx)}" cy="${sy(R.base)}" r="7" fill="none" stroke="${CC.base}" stroke-width="1.5" stroke-dasharray="2 2"/>`;
+    const marks=[[R.l1,R.t1,'LT1',CC.lt1],[R.l2,R.t2,'LT2',CC.lt2]].filter(m=>m[0]!==null);
+    marks.forEach(([x,t,lab,c])=>{const Xp=sx(x);g+=`<line x1="${Xp}" x2="${Xp}" y1="${mt}" y2="${H-mb}" stroke="${c}" stroke-dasharray="4 3"/><circle cx="${Xp}" cy="${sy(t)}" r="5" fill="${c}"/>`;
+      const one=marks.length===1,lft=lab==='LT1'&&!one;g+=`<text x="${lft?Xp-4:Xp+4}" y="${mt-fs*0.6}" text-anchor="${lft?'end':'start'}" fill="${c}" font-size="${fs*1.1}" font-weight="700" class="ttl">${lab} ${f(x,dg())}</text>`});
+  }
+  p.forEach(q=>g+=`<circle cx="${sx(q.x)}" cy="${sy(q.la)}" r="4.5" fill="${CC.dot}" stroke="${CC.la}" stroke-width="2"/>`);
+  return g;
+}
+function queryUI(){
+  const run=isRun(),u=unit(),d=dg();
+  $('qXl').textContent=L(run?'Geschwindigkeit':'Leistung');$('qXu').textContent=u;
+  const out=[];
+  if(R&&R.fn){
+    const la=num($('qLa').value),x=num($('qX').value);
+    if(la!==null){const xx=la<=R.base?null:R.cross(la);
+      out.push(kpi(L('Bei ')+f(la,2)+' mmol/l',xx==null?'–':f(xx,d),xx==null?'':u,xx==null?L(la<=R.base?'liegt am oder unter dem Laktatminimum':'außerhalb der gemessenen Stufen'):[sec(xx),R.hfAt(xx)!=null?hfT(R.hfAt(xx)):''].filter(Boolean).join(' · ')))}
+    if(x!==null){const p=R.pts,ok=x>=p[0].x&&x<=p[p.length-1].x,lv=ok?R.fn(x):null;
+      out.push(kpi(L('Bei ')+f(x,d)+' '+u,lv==null?'–':f(lv,2),lv==null?'':'mmol/l',lv==null?L('außerhalb der gemessenen Stufen'):[sec(x),R.hfAt(x)!=null?hfT(R.hfAt(x)):''].filter(Boolean).join(' · '),true))}
+  }
+  $('qOut').innerHTML=out.join('');
+}
+['qLa','qX'].forEach(id=>document.addEventListener('input',e=>{if(e.target.id===id)queryUI()}));
+function drawChart(){
+  const W=360,H=240;
+  $('chWrap').innerHTML=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${L('Laktatleistungskurve')}">${chartMarkup(W,H)}</svg>`+
+   `<div class="legend"><span><i style="background:${CC.la}"></i>${L('Laktat (Ausgleichskurve)')}</span><span><i style="background:${CC.lt1}"></i>LT1</span><span><i style="background:${CC.lt2}"></i>LT2</span>${zones()?'<span><i style="background:linear-gradient(90deg,#9E9E9E,#2979FF,#43A047,#FF6D00,#E53935)"></i>'+L('Zonen Z1 bis Z5')+'</span>':''}</div>`;
+}
+
+// ---------- Eingabe ----------
+function loadLabel(i,L,rs){if(!L)return'–';const last=i===rs.length-1&&rs.length>1&&L.frac<1;return f(L.nom[i],dg())+(last?'<small>'+mmss(L.tl)+' min</small>':'')}
+function rowsUI(){
+  const rs=S.rows[S.mode],u=unit(),Ld=loads();
+  $('rows').innerHTML=`<div class="trow h"><span>${isRun()?'km/h':'W'}</span><span>${L('Laktat')} <span style="float:right;color:var(--muted)">mmol/l</span></span><span>${HFl()} <span style="float:right;color:var(--muted)">${HFu()}</span></span><span></span></div>`+
+   `<div class="trow"><div class="n">${L('Ruhe')}</div><input aria-label="${L('Ruhelaktat')}" inputmode="decimal" data-rk="la" value="${esc(S.rest[S.mode].la)}"><input aria-label="${L('Ruhe-HF')}" inputmode="numeric" data-rk="hf" value="${esc(S.rest[S.mode].hf)}"><span></span></div>`+
+   rs.map((r,i)=>`<div class="trow"><div class="n"><i>${i+1}</i><span class="ld">${loadLabel(i,Ld,rs)}</span></div><input aria-label="${L('Stufe')} ${i+1} ${L('Laktat')}" inputmode="decimal" data-i="${i}" data-k="la" value="${esc(r.la)}"><input aria-label="${L('Stufe')} ${i+1} ${HFl()}" inputmode="numeric" data-i="${i}" data-k="hf" value="${esc(r.hf)}"><button class="x" data-del="${i}" aria-label="${L('Stufe')} ${i+1} ${L('entfernen')}">×</button></div>`).join('');
+}
+function refreshLoads(){const rs=S.rows[S.mode],els=$('rows').querySelectorAll('.ld');if(els.length!==rs.length){rowsUI();return}const L=loads();els.forEach((el,i)=>el.innerHTML=loadLabel(i,L,rs))}
+function setUI(){
+  $$('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
+  $('name').value=S.name;$('date').value=S.date;$('kg').value=S.kg;
+  const P=S.proto[S.mode];['St','In','Du','Lm','Ls'].forEach(k=>$('p'+k).value=P[k.toLowerCase()]);
+  $('uSt').textContent=$('uIn').textContent=unit();
+  $('base').value=S.set.base;$('fit').value=S.set.fit;$('lastM').value=S.set.lastM;
+  $('o1').value=f(S.set.o1,1);$('o2').value=f(o2(),1);$('o2t').textContent='LT2 '+L(isRun()?'Lauf':'Rad')+': LT1 plus';
+  $$('#langSeg button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));applyStatic();
+  ['z1','z3','z4'].forEach(k=>$(k).value=f(S.set[k],0));
+  rowsUI();render();
+}
+function setTab(v){TAB=v;$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$$('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));window.scrollTo({top:0})}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.v)});
+$('modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.mode=b.dataset.m;setUI()}});
+$('goRes').onclick=()=>setTab('ergebnis');
+$('rows').addEventListener('input',e=>{const t=e.target;S.sample[S.mode]=false;if(t.dataset.rk){S.rest[S.mode][t.dataset.rk]=t.value}else if(t.dataset.k){S.rows[S.mode][t.dataset.i][t.dataset.k]=t.value}render()});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){S.rows[S.mode].splice(+b.dataset.del,1);S.sample[S.mode]=false;rowsUI();render()}});
+$('add').onclick=()=>{S.rows[S.mode].push({la:'',hf:''});rowsUI();render();const ins=$('rows').querySelectorAll('input[data-k=la]');ins[ins.length-1].focus()};
+['St','In','Du','Lm','Ls'].forEach(k=>$('p'+k).addEventListener('input',e=>{S.proto[S.mode][k.toLowerCase()]=e.target.value;S.sample[S.mode]=false;render()}));
+['name','date','kg'].forEach(k=>$(k).addEventListener('input',e=>{S[k]=e.target.value;render()}));
+['base','fit','lastM'].forEach(k=>$(k).addEventListener('change',e=>{S.set[k]=e.target.value;render()}));
+$('o1').addEventListener('input',e=>{const v=num(e.target.value);if(v!==null&&v>0){S.set.o1=v;render()}});
+$('o2').addEventListener('input',e=>{const v=num(e.target.value);if(v!==null&&v>0){S.set[isRun()?'o2lauf':'o2rad']=v;render()}});
+['z1','z3','z4'].forEach(k=>$(k).addEventListener('input',e=>{const v=num(e.target.value);if(v!==null&&v>0){S.set[k]=v;render()}}));
+$('rst').onclick=()=>{S.set={...DEF};setUI();toast(L('Parameter zurückgesetzt'))};
+$('clr').onclick=()=>{S.rows[S.mode]=emptyRows();S.rest[S.mode]={la:'',hf:''};S.sample[S.mode]=false;rowsUI();render();toast(L('Messwerte geleert'))};
+$('smp').onclick=()=>{S.rows[S.mode]=mkRows(SMP[S.mode].r);S.proto[S.mode]={...SMP[S.mode].p};S.rest[S.mode]={...SMP[S.mode].rest};S.sample[S.mode]=true;setUI();toast(L('Beispielwerte geladen'))};
+
+// ---------- Zusammenfassung ----------
+function summary(){
+  const d=dg(),u=unit(),L=[],T=s=>EN&&LANG==='en'&&EN[s]!=null?EN[s]:s;
+  L.push(T('Laktatdiagnostik')+' '+T(isRun()?'Lauf':'Rad')+(S.name?' · '+S.name:'')+(S.date?' · '+dateDE(S.date):''));
+  if(R.base===undefined){L.push(R.err);return L.join('\n')}
+  const P=S.proto[S.mode];
+  L.push(T('Protokoll')+': Start '+P.st+' '+u+', +'+P.in+' '+u+' '+T('alle')+' '+P.du+' min · '+pmaxN()+' '+f(R.L.pmax,d)+' '+u);
+  if(restTxt())L.push(T('Ruhe')+': '+restTxt());
+  L.push(T('Basislaktat')+': '+f(R.base,2)+' mmol/l '+T('bei ')+f(R.bx,d)+' '+u);
+  [['LT1',R.l1,R.h1,R.t1,S.set.o1,T('Basis')],['LT2',R.l2,R.h2,R.t2,o2(),'LT1']].forEach(([n,x,h,t,o,ref])=>L.push(n+' ('+ref+' + '+f(o,1)+' = '+f(t,2)+' mmol/l): '+(x===null?T('nicht erreicht'):f(x,d)+' '+u+[sec(x),h!=null?HFl()+' '+Math.round(h)+' '+HFp():''].filter(Boolean).map(s=>' · '+s).join(''))));
+  const Z=zoneRows();if(Z){L.push('',T('Trainingsbereiche')+':');Z.forEach(z=>L.push(z.id+' '+z.name+': '+z.load+' '+u+(z.sec?' · '+z.sec+(isRun()?' min/km':' W/kg'):'')+(z.hf?' · '+HFl()+' '+z.hf:'')))}
+  return L.join('\n');
+}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(summary());toast(L('Zusammenfassung kopiert'))}catch(e){toast(L('Kopieren nicht möglich'))}};
+
+// ---------- Tests ----------
+function listUI(){
+  $('list').innerHTML=tests.length?tests.map((t,i)=>`<li><span class="t"><b>${esc(t.name||L('Ohne Namen'))}</b>${esc(L(t.mode==='lauf'?'Lauf':'Rad'))} · ${esc(dateDE(t.date))} · ${esc(t.res||'')}</span><button class="btn ghost" data-ld="${i}">${L('Öffnen')}</button><button class="x" data-rm="${i}" aria-label="${L('Test löschen')}">×</button></li>`).join(''):'<li style="display:block;color:var(--muted);font-size:13px">'+L('Noch keine Tests gespeichert.')+'</li>';
+}
+$('save').onclick=()=>{
+  const u=unit(),d=dg(),res=R&&R.l2!=null?'LT1 '+(R.l1!=null?f(R.l1,d):'–')+' · LT2 '+f(R.l2,d)+' '+u:L('unvollständig');
+  const t={id:Date.now(),name:S.name,date:S.date,kg:S.kg,mode:S.mode,rows:JSON.parse(JSON.stringify(S.rows[S.mode])),proto:{...S.proto[S.mode]},rest:{...S.rest[S.mode]},set:{...S.set},res};
+  const j=tests.findIndex(x=>x.name===t.name&&x.date===t.date&&x.mode===t.mode);
+  if(j>=0)tests[j]=t;else tests.unshift(t);listUI();persist();toast(L(j>=0?'Test aktualisiert':'Test gespeichert'))};
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const l=b.dataset.ld,r=b.dataset.rm;
+  if(l!==undefined){const t=tests[+l];S.mode=t.mode;S.name=t.name;S.date=t.date;S.kg=t.kg;S.rows[t.mode]=JSON.parse(JSON.stringify(t.rows));if(t.proto)S.proto[t.mode]={...t.proto};S.rest[t.mode]=t.rest?{...t.rest}:{la:'',hf:''};S.sample[t.mode]=false;S.set={...DEF,...mig(t.set)};setUI();setTab('ergebnis');toast(L('Test geladen'))}
+  if(r!==undefined){if(b.dataset.sure){tests.splice(+r,1);listUI();persist();toast(L('Test gelöscht'))}else{b.dataset.sure=1;b.textContent=L('Löschen?');b.style.fontSize='12px'}}
+});
+$('new').onclick=()=>{S.name='';S.kg='';S.date=new Date().toISOString().slice(0,10);S.rows[S.mode]=emptyRows();S.rest[S.mode]={la:'',hf:''};S.sample[S.mode]=false;setUI();setTab('eingabe');$('name').focus()};
+
+// ---------- Export (PDF im Stil Metabolisches Profil, CSV) ----------
+const fname=ext=>((LANG==='en'?'Lactate_test_':'Laktatdiagnostik_')+L(isRun()?'Lauf':'Rad')+'_'+(S.name||L('Athlet'))+(S.date?'_'+S.date:'')).replace(/[^\wäöüÄÖÜß-]+/g,'_')+'.'+ext;
+let DL=null;
+(async()=>{try{if(window.claude&&claude.use)DL=await claude.use('downloads')}catch(e){DL=null}if(DL||!window.claude)$$('.xPdf,.xCsv').forEach(b=>b.hidden=false)})();
+async function saveFile(name,data){
+  if(DL){try{await DL.save({filename:name,data});toast(L('Datei gespeichert'))}catch(e){const c=e&&e.code;toast(L(c==='declined'?'Download abgebrochen':c==='rate_limited'?'Bitte kurz warten und erneut versuchen':'Export nicht möglich'))}return}
+  if(window.claude){toast(L('Download in dieser Ansicht nicht verfügbar'));return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=name;a.click();
+}
+const PT=s=>String(s==null?'':s).replace(/mmol·l⁻¹/g,'mmol/l').replace(/ ?min⁻¹/g,'/min').replace(/⁻¹/g,'/min').replace(/[^\x00-\xFF–—€‚„“”‘’•…]/g,'');
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+function chartPNG(W,H){
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Arial,Helvetica,sans-serif"><rect width="${W}" height="${H}" fill="${CC.plot}"/>${chartMarkup(W,H,13)}</svg>`;
+  return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));im.onload=()=>{const c=document.createElement('canvas'),k=2;c.width=W*k;c.height=H*k;const x=c.getContext('2d');x.scale(k,k);x.drawImage(im,0,0);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.92))};im.onerror=no;im.src=u});
+}
+async function buildPdf(){
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'});
+  const Wd=210,ML=15,CW=Wd-2*ML,BLUE=hex('#1E6FD9'),DARK=hex('#0F2E52'),GREY=hex('#757575'),LINE=hex('#DDDDDD');
+  const run=isRun(),u=unit(),d=dg(),kg=num(S.kg);let y=0;
+  const footer=()=>{doc.setDrawColor(...LINE);doc.line(ML,281,Wd-ML,281);doc.setFontSize(7.5);doc.setTextColor(...GREY);{let fx=ML;const seg=[['Sven Schreiber',null],['sven.schreiber.bike@gmail.com','mailto:sven.schreiber.bike@gmail.com'],['Instagram','https://www.instagram.com/sven_schreiber/'],['LinkedIn','https://www.linkedin.com/in/schreiber-sven'],['TrainingPeaks','https://www.trainingpeaks.com/coach/svenschreiber']];
+      seg.forEach(([t,u],k)=>{if(k){doc.setTextColor(...GREY);doc.text(' · ',fx,285.5);fx+=doc.getTextWidth(' · ')}if(u){doc.setTextColor(...BLUE);doc.textWithLink(t,fx,285.5,{url:u})}else{doc.setTextColor(...GREY);doc.text(t,fx,285.5)}fx+=doc.getTextWidth(t)})}doc.setFontSize(8);doc.setTextColor(...GREY);doc.text(PT(L('Laktatdiagnostik')+(S.name?' · '+S.name:'')+(S.date?' · '+dateDE(S.date):'')),ML,290);doc.text(L('Seite')+' '+doc.getNumberOfPages(),Wd-ML,290,{align:'right'})};
+  const newPage=()=>{footer();doc.addPage();y=15};
+  const need=h=>{if(y+h>276)newPage()};
+  const section=t=>{need(16);doc.setFillColor(...BLUE);doc.rect(ML,y,CW,8,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(PT(t),ML+3,y+5.6);y+=11};
+  const table=(head,rows,widths,opts={})=>{
+    const rh=6.4,col=k=>ML+widths.slice(0,k).reduce((s,w)=>s+w,0);
+    const drawRow=(cells,bold,fill)=>{need(rh);
+      if(fill){doc.setFillColor(...fill);doc.rect(ML,y,CW,rh,'F')}
+      doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(9);doc.setTextColor(30);
+      cells.forEach((c,k)=>{const right=k>0&&!(opts.leftCols||[]).includes(k);
+        if(k===0&&c&&c.dot){doc.setFillColor(...hex(c.dot));doc.circle(ML+3,y+rh/2,1.3,'F')}
+        const txt=PT(c&&typeof c==='object'?c.t:c);
+        doc.text(txt,right?col(k)+widths[k]-2:col(k)+(k===0&&opts.dots?6:2),y+4.4,right?{align:'right'}:{})});
+      doc.setDrawColor(...LINE);doc.line(ML,y+rh,ML+CW,y+rh);y+=rh};
+    drawRow(head,true,hex('#EEF3FB'));rows.forEach(r=>drawRow(r,false));y+=4};
+  // Kopf
+  doc.setFillColor(0,0,0);doc.rect(0,0,Wd,30,'F');doc.setFillColor(...BLUE);doc.rect(0,30,Wd,1.2,'F');
+  doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(20);doc.text(L('Laktatdiagnostik')+' '+L(run?'Lauf':'Rad'),ML,15);
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(200);
+  doc.text(PT([S.name,dateDE(S.date),kg?f(kg,1)+' kg':''].filter(Boolean).join('  ·  ')),ML,23);
+  y=38;
+  // Kacheln
+  const hfS=h=>h!=null?HFl()+' '+Math.round(h)+' '+HFp():'';
+  const j=a=>a.filter(Boolean).join(' · ');
+  const tiles=[
+    ['LT1 · '+L('Basis')+' + '+f(S.set.o1,1),R.l1==null?'–':f(R.l1,d)+' '+u,R.l1==null?L('nicht erreicht'):j([sec(R.l1),hfS(R.h1)])],
+    ['LT2 · LT1 + '+f(o2(),1),R.l2==null?'–':f(R.l2,d)+' '+u,R.l2==null?L('nicht erreicht'):j([sec(R.l2),hfS(R.h2)])],
+    [L('Basislaktat'),f(R.base,2)+' mmol/l',L('bei ')+f(R.bx,d)+' '+u],
+    [pmaxN(),f(R.L.pmax,d)+' '+u,sec(R.L.pmax)],
+    [L('LT1 in % LT2'),R.l1!=null&&R.l2!=null?Math.round(R.l1/R.l2*100)+' %':'–',''],
+    ['LT2 '+L('in % ')+pmaxN(),R.l2!=null?Math.round(R.l2/R.L.pmax*100)+' %':'–',''],
+    [L('Ruhelaktat'),restVals().la!=null?f(restVals().la,2)+' mmol/l':'–',''],
+    [L('Ruhe-HF'),restVals().hf!=null?Math.round(restVals().hf)+' '+HFp():'–',''],
+  ];
+  const tw=(CW-9)/4,th=21;
+  tiles.forEach((t,k)=>{const x=ML+(k%4)*(tw+3),yy=y+Math.floor(k/4)*(th+3);
+    doc.setFillColor(...DARK);doc.roundedRect(x,yy,tw,th,2,2,'F');
+    doc.setTextColor(190);doc.setFont('helvetica','bold');doc.setFontSize(6.8);doc.text(PT(t[0].toUpperCase()),x+3,yy+5.5,{maxWidth:tw-5});
+    doc.setTextColor(255);doc.setFontSize(14);doc.text(PT(t[1]),x+3,yy+13);
+    doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(200);doc.text(PT(t[2]),x+3,yy+18,{maxWidth:tw-5})});
+  y+=2*th+3+7;
+  // Kurve
+  section(L('Laktatleistungskurve'));
+  const img=await chartPNG(720,330);doc.addImage(img,'JPEG',ML,y,CW,CW*330/720);y+=CW*330/720+5;
+  // Zonen
+  const Z=zoneRows();
+  if(Z){section(L('Trainingsbereiche'));const sc=run||kg;
+    table(['Zone','',u].concat(sc?[run?'min/km':'W/kg']:[]).concat([HFl()+' ('+HFp()+')']),
+      Z.map(z=>[{t:z.id+'  '+z.name,dot:z.col},z.desc,z.load].concat(sc?[z.sec]:[]).concat([z.hf||'–'])),
+      sc?[38,48,34,30,30]:[45,55,40,40],{dots:true,leftCols:[1]})}
+  // Messwerte
+  const Ld=loads(),P=S.proto[S.mode],rs=S.rows[S.mode];need(11+5+6.4*(rs.length+2)+4);section(L('Messwerte'));
+  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(60);
+  doc.text(PT(LANG==='en'?'Protocol: start '+P.st+' '+u+', increment '+P.in+' '+u+', stage duration '+P.du+' min, last stage '+(Ld?mmss(Ld.tl):'–')+' min':'Protokoll: Start '+P.st+' '+u+', Inkrement '+P.in+' '+u+', Stufendauer '+P.du+' min, letzte Stufe '+(Ld?mmss(Ld.tl):'–')+' min'),ML,y+1);y+=5;
+  table([L('Stufe'),L('Laktat')+' (mmol/l)',HFl()+' ('+HFp()+')'],measRows(),[70,55,55]);
+  footer();
+  return doc.output('arraybuffer');
+}
+async function exportPdf(btn){
+  if(!R||R.base===undefined){toast(L('Bitte zuerst Messwerte eingeben'));return}
+  if(!window.jspdf){toast(L('PDF-Modul lädt noch – bitte gleich nochmal'));return}
+  const lbl=btn.textContent;btn.disabled=true;btn.textContent=L('PDF wird erstellt…');
+  try{await saveFile(fname('pdf'),await buildPdf())}catch(e){toast(L('PDF-Export nicht möglich'))}
+  finally{btn.disabled=false;btn.textContent=lbl}
+}
+function exportCsv(){
+  if(!R||R.base===undefined){toast(L('Bitte zuerst Messwerte eingeben'));return}
+  const run=isRun(),u=unit(),d=dg(),Ld=loads(),T=s=>LANG==='en'&&EN[s]!=null?EN[s]:s,q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[],P=S.proto[S.mode];
+  const add=(...c)=>rows.push(c.map(q).join(LANG==='en'?',':';'));
+  add(T('Laktatdiagnostik'),T(run?'Lauf':'Rad'));add('Name',S.name);add(T('Datum'),S.date);add(T('Gewicht (kg)'),S.kg);
+  add('Start ('+u+')',P.st);add(T('Inkrement')+' ('+u+')',P.in);add(T('Stufendauer')+' (min)',P.du);add(T('Zeit letzte Stufe'),(P.lm||0)+':'+String(P.ls||0).padStart(2,'0'));
+  add('');add(T('Stufe'),T(run?'Geschwindigkeit':'Leistung')+' ('+u+')',T('Laktat')+' (mmol/l)',HFl()+' ('+HFp()+')');
+  const nv=v=>{const n=num(v);return n==null?'':f(n,2)};
+  add(T('Ruhe'),'',nv(S.rest[S.mode].la),S.rest[S.mode].hf);
+  S.rows[S.mode].forEach((r,i)=>add(i+1,Ld?f(Ld.nom[i],d):'',nv(r.la),r.hf));
+  add('');add(T('Kennwert'),T('Wert'),T('Einheit'),HFl()+' ('+HFp()+')');
+  add(T('Basislaktat'),f(R.base,2),'mmol/l',R.hb==null?'':Math.round(R.hb));add(T('Basis bei'),f(R.bx,d),u);
+  add(pmaxN(),f(R.L.pmax,d),u);
+  add('LT1 ('+T('Basis')+' + '+f(S.set.o1,1)+')',R.l1==null?'':f(R.l1,d),u,R.h1==null?'':Math.round(R.h1));
+  add('LT2 (LT1 + '+f(o2(),1)+')',R.l2==null?'':f(R.l2,d),u,R.h2==null?'':Math.round(R.h2));
+  const Z=zoneRows();if(Z){add('');add('Zone','Name',u,run?'min/km':'W/kg',HFl()+' ('+HFp()+')');Z.forEach(z=>add(z.id,z.name,z.load,z.sec,z.hf))}
+  saveFile(fname('csv'),'﻿'+rows.join('\r\n'));
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.xPdf');if(b)exportPdf(b);if(e.target.closest('.xCsv'))exportCsv()});
+
+const STAT=[];
+(function collect(){
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('script,style,#rows,#kpis,#thrKpis,#zt,#mt,#qOut,#chWrap,#list,#msg,#smpNote,#protoHint,#zNote,#hsub,#toast,#method,#o2t,#qXl,#qXu,#uSt,#uIn')?NodeFilter.FILTER_REJECT:(n.nodeValue.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT)});
+  let n;while(n=w.nextNode())STAT.push({n,de:n.nodeValue});
+  $$('[placeholder],[aria-label]').forEach(el=>['placeholder','aria-label'].forEach(a=>{const v=el.getAttribute(a);if(v&&!el.closest('#rows'))STAT.push({el,a,de:v})}));
+})();
+function applyStatic(){
+  document.documentElement.lang=LANG;document.title=L('Laktatschwellen');
+  STAT.forEach(o=>{const t=o.de.trim(),tr=L(t),v=tr===t?o.de:o.de.replace(t,tr);if(o.n)o.n.nodeValue=v;else o.el.setAttribute(o.a,v)});
+}
+$('mailCopy').onclick=async()=>{try{await navigator.clipboard.writeText('sven.schreiber.bike@gmail.com');toast(L('Adresse kopiert'))}catch(e){toast(L('Kopieren nicht möglich'))}};
+const setMail=()=>{$('mailBtn').href='mailto:sven.schreiber.bike@gmail.com?subject='+encodeURIComponent(LANG==='en'?'Coaching enquiry':'Coaching-Anfrage')};setMail();
+$('langSeg').addEventListener('click',e=>setTimeout(setMail));
+$('langSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;LANG=b.dataset.l;try{localStorage.setItem('rl-laktat-lang',LANG)}catch(er){}const cv=v=>typeof v==='string'?(LANG==='en'?v.replace(',','.'):v.replace('.',',')):v;['rad','lauf'].forEach(m=>{S.rows[m]=S.rows[m].map(r=>({la:cv(r.la),hf:r.hf}));S.rest[m]={la:cv(S.rest[m].la),hf:S.rest[m].hf};S.proto[m]={...S.proto[m],st:cv(S.proto[m].st),in:cv(S.proto[m].in),du:cv(S.proto[m].du)}});$('kg').value=S.kg=cv(S.kg);['qLa','qX'].forEach(id=>$(id).value=cv($(id).value));setUI();listUI()});
+setUI();listUI();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
