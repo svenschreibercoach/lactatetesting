@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://laktatrechner.de/sitemap.xml
